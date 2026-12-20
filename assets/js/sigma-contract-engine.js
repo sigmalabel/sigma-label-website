@@ -1358,12 +1358,12 @@
 
     // ======================================================================
     // DEDICATED SIGNATURES PAGE — All recipients together on one clean page
-    // (No Title or Date fields; clean By & Name signature lines for signers)
+    // (Clean By: signature line only, with generous space for e-signature boxes)
     // ======================================================================
     startPage("Signatures");
     drawParagraph(
       "Each signer confirms receipt of the Agreement, Exhibits A\u2013E and the release schedule and agrees to the terms on behalf of the Party identified below.",
-      { spaceAfter: 16 }
+      { spaceAfter: 20 }
     );
 
     const allSigners = [
@@ -1381,52 +1381,51 @@
     const useTwoColumnSigs = allSigners.length > 6;
 
     if (!useTwoColumnSigs) {
-      // Single-column layout comfortably fitting up to 6 signers on one page
+      // Single-column layout with generous vertical signature box clearance (fits up to 6 signers on one page)
       const count = Math.max(allSigners.length, 1);
-      const perBlock = Math.min(104, Math.floor(availableSigH / count));
-      const compact = perBlock < 88;
-      const lineW = 280;
+      const perBlock = Math.min(118, Math.floor(availableSigH / count));
+      const compact = perBlock < 102;
+      const lineW = 320;
+      const sigBoxGapAbove = compact ? 36 : 44;
+      const sigBoxGapBelow = compact ? 26 : 36;
 
       allSigners.forEach((signer) => {
         const blockStartY = y;
         doc.setFont("helvetica", "bold");
-        doc.setFontSize(compact ? 10.8 : 11.5);
+        doc.setFontSize(compact ? 11 : 11.5);
         doc.setTextColor(...COLOR_HEADING);
         doc.text(cleanPdfText(signer.heading), marginX, y);
-        y += compact ? 12 : 13.5;
+        y += 13.5;
 
         if (signer.subtitle) {
           doc.setFont("helvetica", "normal");
-          doc.setFontSize(compact ? 8.3 : 8.8);
+          doc.setFontSize(8.8);
           doc.setTextColor(...COLOR_MUTED);
           doc.text(cleanPdfText(signer.subtitle), marginX, y);
-          y += compact ? 14 : 16;
+          y += sigBoxGapAbove;
         } else {
-          y += compact ? 6 : 8;
+          y += sigBoxGapAbove - 4;
         }
 
         doc.setFont("helvetica", "normal");
-        doc.setFontSize(compact ? 9.5 : 10);
+        doc.setFontSize(10);
         doc.setTextColor(...COLOR_INK);
         doc.setDrawColor(60, 68, 78);
         doc.setLineWidth(0.7);
 
         doc.text("By:", marginX, y);
         doc.line(marginX + 22, y + 2, marginX + 22 + lineW, y + 2);
-        y += compact ? 20 : 24;
 
-        doc.text("Name:", marginX, y);
-        doc.line(marginX + 36, y + 2, marginX + 22 + lineW, y + 2);
-
-        y = Math.max(y + (compact ? 20 : 28), blockStartY + perBlock);
+        y = Math.max(y + sigBoxGapBelow, blockStartY + perBlock);
       });
     } else {
-      // Clean 2-column grid so 7-14 signers still stay on one dedicated Signatures page
-      const colGap = 24;
+      // Clean 2-column grid with generous e-signature clearance for 7+ signers on one page
+      const colGap = 26;
       const colW = (contentWidth - colGap) / 2;
       const rowsNeeded = Math.ceil(allSigners.length / 2);
-      const rowH = Math.min(92, Math.floor(availableSigH / Math.max(rowsNeeded, 1)));
-      const compact = rowH < 80;
+      const rowH = Math.min(104, Math.floor(availableSigH / Math.max(rowsNeeded, 1)));
+      const compact = rowH < 90;
+      const sigBoxGapAbove = compact ? 30 : 38;
 
       allSigners.forEach((signer, idx) => {
         const col = idx % 2;
@@ -1438,30 +1437,26 @@
         doc.setFontSize(compact ? 9.8 : 10.5);
         doc.setTextColor(...COLOR_HEADING);
         doc.text(cleanPdfText(signer.heading), x0, sy);
-        sy += compact ? 11 : 12.5;
+        sy += 12;
 
         if (signer.subtitle) {
           doc.setFont("helvetica", "normal");
-          doc.setFontSize(7.8);
+          doc.setFontSize(7.9);
           doc.setTextColor(...COLOR_MUTED);
           doc.text(cleanPdfText(signer.subtitle), x0, sy);
-          sy += compact ? 12.5 : 14.5;
+          sy += sigBoxGapAbove;
         } else {
-          sy += compact ? 5 : 6;
+          sy += sigBoxGapAbove - 4;
         }
 
         doc.setFont("helvetica", "normal");
-        doc.setFontSize(compact ? 8.8 : 9.3);
+        doc.setFontSize(9.5);
         doc.setTextColor(...COLOR_INK);
         doc.setDrawColor(60, 68, 78);
         doc.setLineWidth(0.65);
 
         doc.text("By:", x0, sy);
         doc.line(x0 + 20, sy + 2, x0 + colW, sy + 2);
-        sy += compact ? 18 : 21;
-
-        doc.text("Name:", x0, sy);
-        doc.line(x0 + 32, sy + 2, x0 + colW, sy + 2);
       });
     }
 
