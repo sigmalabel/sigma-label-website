@@ -13,6 +13,7 @@
       document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"><\/script>');
     }
   </script>
+  <script src="../assets/js/sigma-contract-engine.js"></script>
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8726609555503598"
      crossorigin="anonymous"></script>
   <style>
@@ -45,7 +46,7 @@
       overflow-x: hidden;
     }
     body::before { content:""; position: fixed; inset: 0; z-index: -1; pointer-events:none; opacity:.18; background-image: linear-gradient(rgba(255,255,255,.06) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.045) 1px, transparent 1px); background-size: 40px 40px; mask-image: radial-gradient(circle at center, black 30%, transparent 80%); -webkit-mask-image: radial-gradient(circle at center, black 30%, transparent 80%); }
-    button, input, textarea { font: inherit; }
+    button, input, textarea, select { font: inherit; }
     button { cursor:pointer; border:0; }
     a { color: inherit; }
     .hidden { display:none !important; }
@@ -58,9 +59,11 @@
     .login-card p { color:var(--muted); margin: 12px 0 22px; }
     .field { margin-bottom: 14px; }
     .field label { display:block; font-weight:900; font-size:.82rem; margin-bottom:7px; color:#dbe8f4; }
-    input, textarea { width:100%; min-height:48px; border:1px solid var(--line); background:rgba(3,7,12,.66); color:var(--text); border-radius:15px; padding:12px 14px; outline:0; transition:border-color .18s ease, box-shadow .18s ease; }
+    input, textarea, select { width:100%; min-height:48px; border:1px solid var(--line); background:rgba(3,7,12,.66); color:var(--text); border-radius:15px; padding:12px 14px; outline:0; transition:border-color .18s ease, box-shadow .18s ease; }
     textarea { min-height: 110px; resize: vertical; }
-    input:focus, textarea:focus { border-color:var(--line-strong); box-shadow: 0 0 0 4px rgba(0,229,255,.08); }
+    input:focus, textarea:focus, select:focus { border-color:var(--line-strong); box-shadow: 0 0 0 4px rgba(0,229,255,.08); }
+    input:focus-visible, textarea:focus-visible, select:focus-visible, button:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+    :is(input, textarea, select):user-invalid { border-color: rgba(255,93,115,.72); box-shadow: 0 0 0 3px rgba(255,93,115,.14); }
     .primary-btn, .secondary-btn, .danger-btn, .ghost-btn { min-height:42px; border-radius:14px; padding:0 14px; font-weight:950; transition: transform .18s ease, opacity .18s ease; }
     .primary-btn:hover, .secondary-btn:hover, .danger-btn:hover, .ghost-btn:hover { transform: translateY(-1px); }
     .primary-btn { color:#061018; background:linear-gradient(135deg, var(--cyan), var(--lime)); }
@@ -823,6 +826,179 @@
       .link-grid { grid-template-columns: 1fr; }
       .create-scroll { max-height: calc(92vh - 170px); }
     }
+
+    /* ===== Contract v2 Modal & Badges ===== */
+    .contract-badge-row { display:flex; align-items:center; flex-wrap:wrap; gap:5px; margin-top:3px; }
+    .contract-meta-pill {
+      display:inline-flex; align-items:center; gap:4px;
+      font-size: .62rem; font-weight: 900; letter-spacing: .04em; text-transform: uppercase;
+      padding: 2px 7px; border-radius: 999px; border: 1px solid var(--line);
+      background: rgba(255,255,255,.07); color: #dbe8f4;
+    }
+    .contract-meta-pill.recoup-pill { background: rgba(0, 229, 255, .12); border-color: rgba(0, 229, 255, .36); color: #7ef2ff; }
+    .contract-meta-pill.warn-pill { background: rgba(255, 209, 102, .14); border-color: rgba(255, 209, 102, .42); color: #ffd166; }
+    .contract-meta-pill.error-pill { background: rgba(255, 93, 115, .16); border-color: rgba(255, 93, 115, .45); color: #ff8fa0; }
+    .contract-meta-pill.legacy-pill { background: rgba(255,255,255,.06); border-color: rgba(255,255,255,.22); color: #a8b8c8; }
+
+    .contract-template-banner {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+      padding: 12px 15px; margin: 14px 0 4px; border-radius: 16px;
+      background: rgba(255, 209, 102, .08); border: 1px solid rgba(255, 209, 102, .32);
+    }
+    .contract-template-banner.v2-active { background: rgba(0,229,255,.05); border-color: var(--line); }
+    .contract-template-banner-text { display:flex; flex-direction:column; gap:2px; min-width:0; }
+    .contract-template-banner-text strong { font-size:.84rem; color:#f1f7ff; }
+    .contract-template-banner-text span { font-size:.75rem; color:var(--muted); }
+
+    .contract-recoup-box {
+      border: 1px solid var(--line);
+      background: linear-gradient(180deg, rgba(255,255,255,.045), rgba(255,255,255,.02));
+      border-radius: 18px;
+      padding: 15px 16px;
+      margin-bottom: 10px;
+    }
+    .contract-recoup-box.recoup-active {
+      border-color: rgba(0, 229, 255, .4);
+      background: linear-gradient(180deg, rgba(0, 229, 255, .08), rgba(255,255,255,.02));
+    }
+    .contract-recoup-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .contract-recoup-status {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: .74rem; font-weight: 800; padding: 4px 10px; border-radius: 999px;
+      background: rgba(255,255,255,.06); border: 1px solid var(--line); color: var(--muted);
+    }
+    .contract-recoup-status.active {
+      background: rgba(0, 229, 255, .14); border-color: rgba(0, 229, 255, .42); color: #b8f7ff;
+    }
+    .field-hint { display:block; font-size:.73rem; color:var(--muted); margin-top:5px; line-height:1.35; }
+
+    .contract-recording-row {
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,.035);
+      border-radius: 16px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+    }
+    .contract-recording-grid {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr 1fr auto;
+      gap: 10px;
+      align-items: end;
+    }
+    .contract-recording-grid .field { margin-bottom: 0; }
+    .contract-recording-grid input { min-height: 42px; padding: 9px 12px; border-radius: 12px; font-size: .86rem; }
+    .contract-explicit-label {
+      display: inline-flex; align-items: center; gap: 7px; margin-top: 8px;
+      font-size: .76rem; color: var(--muted); font-weight: 700; cursor: pointer;
+    }
+    .contract-explicit-label input[type="checkbox"] { width: 16px; height: 16px; min-height: 16px; accent-color: var(--cyan); cursor: pointer; }
+
+    .contract-review-panel {
+      margin: 12px 0 4px;
+      padding: 14px 16px;
+      border-radius: 16px;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,.035);
+    }
+    .contract-review-panel.is-ready { border-color: rgba(141, 255, 102, .35); background: rgba(141, 255, 102, .07); }
+    .contract-review-panel.has-warnings { border-color: rgba(255, 209, 102, .4); background: rgba(255, 209, 102, .07); }
+    .contract-review-panel.has-blockers { border-color: rgba(255, 93, 115, .48); background: rgba(255, 93, 115, .09); }
+    .contract-review-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .contract-review-head strong { font-size: .85rem; color: #f1f7ff; }
+    .contract-review-list { margin: 10px 0 0 18px; display: grid; gap: 5px; font-size: .79rem; line-height: 1.4; }
+    .contract-review-list li.is-blocker { color: #ff9aad; font-weight: 700; }
+    .contract-review-list li.is-warning { color: #ffe29a; }
+    .split-error { background: rgba(255, 93, 115, .18); color: #ff9aad; border: 1px solid rgba(255, 93, 115, .42); }
+    .confirm-review-list { margin: 12px 0 0 18px; display: grid; gap: 6px; font-size: .84rem; color: #dbe8f4; line-height: 1.45; }
+    .confirm-review-list li.is-blocker { color: #ff9aad; font-weight: 700; }
+    .confirm-review-list li.is-warning { color: #ffe29a; }
+    @media (max-width: 900px) {
+      .contract-recording-grid { grid-template-columns: 1fr; }
+    }
+
+    /* ===== Contract Modal Close × & Releases Quick-Copy Signer Panel ===== */
+    .modal-close-x {
+      width: 40px;
+      height: 40px;
+      min-height: 40px;
+      padding: 0;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      font-size: 1.55rem;
+      line-height: 1;
+      color: var(--muted);
+      background: rgba(255,255,255,.06);
+      border: 1px solid var(--line);
+      flex-shrink: 0;
+      transition: color .16s ease, background .16s ease, border-color .16s ease, transform .16s ease;
+    }
+    .modal-close-x:hover {
+      color: #ffffff;
+      background: rgba(255,255,255,.14);
+      border-color: var(--line-strong);
+      transform: translateY(-1px);
+    }
+    .board-title-row {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .signer-copy-bar {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 6px;
+      border-radius: 16px;
+      background: rgba(8,14,24,.78);
+      border: 1px solid var(--line);
+    }
+    .signer-copy-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 36px;
+      padding: 6px 11px;
+      border-radius: 11px;
+      background: rgba(255,255,255,.05);
+      border: 1px solid rgba(255,255,255,.12);
+      color: var(--text);
+      font-size: .8rem;
+      font-weight: 700;
+      transition: background .16s ease, border-color .16s ease, transform .16s ease;
+    }
+    .signer-copy-item:hover {
+      background: rgba(0,229,255,.12);
+      border-color: var(--line-strong);
+      transform: translateY(-1px);
+    }
+    .signer-copy-item.copied {
+      border-color: rgba(141, 255, 102, .55);
+      background: rgba(141, 255, 102, .14);
+    }
+    .signer-copy-label {
+      font-size: .64rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      color: var(--muted);
+    }
+    .signer-copy-value {
+      color: #f1f7ff;
+      font-weight: 800;
+    }
+    .signer-copy-icon {
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+    .signer-copy-item:hover .signer-copy-icon {
+      color: var(--cyan);
+    }
   </style>
 </head>
 <body>
@@ -867,7 +1043,30 @@
 
     <section class="workspace">
       <div class="board-head">
-        <div class="board-title"><h1 id="boardTitle">Submissions</h1><p id="boardSubtitle">Pending songs waiting for an admin decision.</p></div>
+        <div class="board-title">
+          <div class="board-title-row">
+            <h1 id="boardTitle">Submissions</h1>
+            <div class="signer-copy-bar hidden" id="signerCopyBar" aria-label="Quick copy signer details">
+              <button class="signer-copy-item" type="button" data-quick-copy="Daniel Malakhov" title="Click to copy your name">
+                <span class="signer-copy-label">Name</span>
+                <span class="signer-copy-value">Daniel Malakhov</span>
+                <svg class="signer-copy-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                </svg>
+              </button>
+              <button class="signer-copy-item" type="button" data-quick-copy="sigmalabelllc@gmail.com" title="Click to copy your email">
+                <span class="signer-copy-label">Email</span>
+                <span class="signer-copy-value">sigmalabelllc@gmail.com</span>
+                <svg class="signer-copy-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                </svg>
+              </button>
+            </div>
+          </div>
+          <p id="boardSubtitle">Pending songs waiting for an admin decision.</p>
+        </div>
         <div class="board-tools">
           <input class="search" type="search" id="searchInput" placeholder="Search release, artist, email..." />
           <div class="filter-sort-wrap" id="filterSortWrap">
@@ -1044,48 +1243,128 @@
     </form>
   </div>
 
-  <div class="contract-modal hidden" id="contractModal">
-    <div class="modal-card">
+  <div class="contract-modal hidden" id="contractModal" role="dialog" aria-modal="true" aria-labelledby="contractModalHeading">
+    <form class="modal-card" id="contractForm" novalidate>
       <div class="modal-head">
         <div>
-          <h2>Edit Distribution Agreement</h2>
-          <p class="create-modal-sub" id="contractModalSub">Customize splits, artists, and labels for this contract.</p>
+          <h2 id="contractModalHeading">Edit Distribution Agreement</h2>
+          <p class="create-modal-sub" id="contractModalSub">Prepare the full 22-section Sigma agreement, release schedule, recoupment, and party splits.</p>
         </div>
-        <button class="ghost-btn" id="closeContractModal" type="button">Close</button>
+        <button class="modal-close-x" id="closeContractModal" type="button" aria-label="Close" title="Close">&times;</button>
       </div>
       <div class="modal-body">
-        <div class="create-scroll">
-          <!-- Stage 1: Agreement Info -->
+        <div class="create-scroll" id="contractModalScroll">
+          <!-- Legacy Preservation Banner (shown only when a release uses Legacy v1 or was switched) -->
+          <div class="contract-template-banner hidden" id="contractTemplateBanner">
+            <div class="contract-template-banner-text">
+              <strong id="contractTemplateBannerTitle">Legacy 18-Section Agreement Preserved</strong>
+              <span id="contractTemplateBannerDesc">Previously generated agreements stay intact. Upgrade to apply the full 22-section Sigma agreement and recoupment controls.</span>
+            </div>
+            <button class="secondary-btn mini-btn" id="toggleContractTemplateBtn" type="button">Upgrade to Full Agreement</button>
+          </div>
+
+          <!-- Stage 1: Agreement Info & Reporting Terms -->
           <div class="form-stage">
             <span class="form-stage-badge">1</span>
             <div>
-              <h3>Agreement Details</h3>
-              <p>Song title and key contract dates</p>
+              <h3>Agreement &amp; Reporting Terms</h3>
+              <p>Release title, dates, and Section 7.3 statement &amp; payout schedule</p>
             </div>
           </div>
           <div class="form-grid">
             <div class="field wide">
-              <label for="contractSongTitle">Song Title *</label>
-              <input type="text" id="contractSongTitle" placeholder="e.g. MONTAGEM JANELAXP" />
+              <label for="contractSongTitle">Release / Song Title <span aria-hidden="true">*</span></label>
+              <input type="text" id="contractSongTitle" name="songTitle" placeholder="e.g. MONTAGEM JANELAXP" required />
             </div>
             <div class="field">
-              <label for="contractEffectiveDate">Effective Date</label>
-              <input type="date" id="contractEffectiveDate" />
+              <label for="contractEffectiveDate">Effective Date <span aria-hidden="true">*</span></label>
+              <input type="date" id="contractEffectiveDate" name="effectiveDate" required />
             </div>
             <div class="field">
-              <label for="contractReleaseDate">Release Date</label>
-              <input type="date" id="contractReleaseDate" />
+              <label for="contractReleaseDate">Target Release Date</label>
+              <input type="date" id="contractReleaseDate" name="releaseDate" />
+            </div>
+            <div class="field" data-v2-only>
+              <label for="contractReportingPeriod">Reporting Period (Section 7.3)</label>
+              <select id="contractReportingPeriod" name="reportingPeriod">
+                <option value="calendar quarter">Calendar Quarter</option>
+                <option value="calendar month">Calendar Month</option>
+              </select>
+            </div>
+            <div class="field" data-v2-only>
+              <label for="contractReportingDays">Payment Window (Days After Period)</label>
+              <input type="number" id="contractReportingDays" name="reportingDays" min="1" max="180" step="1" inputmode="numeric" value="30" required />
+            </div>
+            <div class="field" data-v2-only>
+              <label for="contractCurrency">Payout Currency</label>
+              <select id="contractCurrency" name="currency">
+                <option value="USD">USD ($)</option>
+                <option value="EUR">EUR (&euro;)</option>
+                <option value="GBP">GBP (&pound;)</option>
+                <option value="ILS">ILS (&#8362;)</option>
+                <option value="CAD">CAD (CA$)</option>
+                <option value="AUD">AUD (A$)</option>
+              </select>
+            </div>
+            <div class="field" data-v2-only>
+              <label for="contractTerritoryRestrictions">Territory Restrictions (Optional)</label>
+              <input type="text" id="contractTerritoryRestrictions" name="territoryRestrictions" placeholder="Leave blank for Worldwide (Exhibit B)" />
+            </div>
+          </div>
+
+          <hr class="create-divider" style="margin-top: 16px;" data-v2-only />
+
+          <!-- Stage 2: Exhibit A Release Schedule -->
+          <div class="form-stage" data-v2-only>
+            <span class="form-stage-badge">2</span>
+            <div>
+              <h3>Exhibit A &bull; Release Schedule</h3>
+              <p>Actual recordings and versions covered at signing (no placeholders)</p>
+            </div>
+          </div>
+          <div id="contractRecordingsContainer" data-v2-only></div>
+          <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:4px;" data-v2-only>
+            <button class="add-artist-btn" id="addContractRecordingBtn" style="flex:1;" type="button">+ Add Recording / Version</button>
+            <button class="secondary-btn" id="syncRecordingsBtn" style="min-height:46px; border-radius:16px; padding:0 16px; font-size:.82rem; font-weight:950;" type="button" title="Rebuild recordings from release title and submitted versions">Sync from Release</button>
+          </div>
+
+          <hr class="create-divider" style="margin-top: 18px;" data-v2-only />
+
+          <!-- Stage 3: Optional Recoupment -->
+          <div class="form-stage" data-v2-only>
+            <span class="form-stage-badge">3</span>
+            <div>
+              <h3>Recoupment &amp; Approved Costs (Optional)</h3>
+              <p>Leave blank to omit all recoupment clauses from the downloaded PDF</p>
+            </div>
+          </div>
+          <div class="contract-recoup-box" id="contractRecoupBox" data-v2-only>
+            <div class="contract-recoup-head">
+              <span class="contract-recoup-status" id="contractRecoupStatusPill">Unused &mdash; recoupment clauses will be removed from PDF</span>
+              <button class="ghost-btn mini-btn hidden" id="clearRecoupBtn" type="button">Clear Recoup</button>
+            </div>
+            <div class="form-grid">
+              <div class="field">
+                <label for="contractRecoupAmount">Recoupment Cap Amount (<span id="contractRecoupCurrencyLabel">USD</span>)</label>
+                <input type="number" id="contractRecoupAmount" name="recoupAmount" min="0" step="0.01" inputmode="decimal" placeholder="Leave blank for no recoupment" aria-describedby="recoupAmountHint" />
+                <span class="field-hint" id="recoupAmountHint">Enter a positive cap to include Section 7.2 &amp; Exhibit C recoupment terms. Leave empty or 0 to remove recoupment completely.</span>
+              </div>
+              <div class="field">
+                <label for="contractRecoupExpenses">Approved Recoupable Expenses</label>
+                <input type="text" id="contractRecoupExpenses" name="recoupExpenses" placeholder="e.g. Paid promotion, TikTok/creator campaigns, artwork" aria-describedby="recoupExpensesHint" />
+                <span class="field-hint" id="recoupExpensesHint">Only used when a recoupment cap amount above is entered.</span>
+              </div>
             </div>
           </div>
 
           <hr class="create-divider" style="margin-top: 18px;" />
 
-          <!-- Stage 2: Labels & Co-Labels -->
+          <!-- Stage 4: Labels & Co-Labels -->
           <div class="form-stage">
-            <span class="form-stage-badge">2</span>
+            <span class="form-stage-badge" id="contractLabelsStageBadge">4</span>
             <div>
-              <h3>Labels & Entities</h3>
-              <p>Sigma Label LLC and any co-labels or management entities with their splits</p>
+              <h3>Labels &amp; Entities (Exhibit C)</h3>
+              <p>Sigma Label LLC and any co-labels with notice emails and revenue shares</p>
             </div>
           </div>
           <div id="contractLabelsContainer"></div>
@@ -1093,12 +1372,12 @@
 
           <hr class="create-divider" style="margin-top: 18px;" />
 
-          <!-- Stage 3: Artists & Splits -->
+          <!-- Stage 5: Artists & Splits -->
           <div class="form-stage">
-            <span class="form-stage-badge">3</span>
+            <span class="form-stage-badge" id="contractArtistsStageBadge">5</span>
             <div>
-              <h3>Artists & Revenue Splits</h3>
-              <p>Stage names, legal names, and individual split percentages</p>
+              <h3>Artists, Notice Emails &amp; Splits (Exhibit C &amp; Signatures)</h3>
+              <p>Individual artist shares, legal names, and notice emails (signatures left to signers)</p>
             </div>
           </div>
           <div id="contractArtistsContainer"></div>
@@ -1110,31 +1389,40 @@
           <!-- Total Calculation Bar -->
           <div class="contract-split-total-bar">
             <div>
-              <strong style="font-size:.9rem; color:#f0f8ff;">Total Revenue Split</strong>
+              <strong style="font-size:.9rem; color:#f0f8ff;">Total Revenue Split (Must Equal 100%)</strong>
               <div id="contractSplitBreakdown" style="font-size:.76rem; color:var(--muted); margin-top:2px;">Labels: 40% | Artists: 60%</div>
             </div>
             <div class="contract-split-total-pill split-valid" id="contractTotalPill">100% Allocated</div>
+          </div>
+
+          <!-- Pre-Signing Review & Validation Checklist -->
+          <div class="contract-review-panel is-ready" id="contractReviewPanel" role="status" aria-live="polite">
+            <div class="contract-review-head">
+              <strong id="contractReviewTitle">Pre-Signing Review: Ready</strong>
+              <span style="font-size:.74rem; color:var(--muted);" id="contractReviewCount">0 issues</span>
+            </div>
+            <ul class="contract-review-list hidden" id="contractReviewList"></ul>
           </div>
         </div>
 
         <div class="create-footer">
           <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
-            <button class="ghost-btn" id="resetContractBtn" type="button" title="Reset to default 40% label / equal artist splits">Reset to Default</button>
+            <button class="ghost-btn" id="resetContractBtn" type="button" title="Reset to default 40% label / equal artist splits and release recordings">Reset to Default</button>
             <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
               <button class="secondary-btn" id="saveContractBtn" type="button">Save Changes</button>
-              <button class="primary-btn btn-with-icon" id="saveAndDownloadContractBtn" type="button">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <button class="primary-btn btn-with-icon" id="saveAndDownloadContractBtn" type="submit">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
                   <polyline points="7 10 12 15 17 10"/>
                   <line x1="12" y1="15" x2="12" y2="3"/>
                 </svg>
-                <span>Save & Download PDF</span>
+                <span>Save &amp; Download PDF</span>
               </button>
             </div>
           </div>
         </div>
       </div>
-    </div>
+    </form>
   </div>
 
   <div class="confirm-modal hidden" id="confirmModal">
@@ -1142,7 +1430,12 @@
       <div class="modal-head"><h2 id="confirmTitle">Confirm</h2><button class="ghost-btn" id="cancelConfirmTop" type="button">Close</button></div>
       <div class="modal-body">
         <p id="confirmText" style="color:var(--muted);"></p>
-        <div class="confirm-actions"><button class="secondary-btn" id="cancelConfirm" type="button">Cancel</button><button class="primary-btn" id="confirmAction" type="button">Confirm</button></div>
+        <div id="confirmExtraBody"></div>
+        <div class="confirm-actions">
+          <button class="secondary-btn" id="cancelConfirm" type="button">Cancel</button>
+          <button class="secondary-btn hidden" id="confirmSecondaryAction" type="button"></button>
+          <button class="primary-btn" id="confirmAction" type="button">Confirm</button>
+        </div>
       </div>
     </div>
   </div>
@@ -1162,6 +1455,7 @@
     const tabs = document.getElementById("tabs");
     const boardTitle = document.getElementById("boardTitle");
     const boardSubtitle = document.getElementById("boardSubtitle");
+    const signerCopyBar = document.getElementById("signerCopyBar");
     const searchInput = document.getElementById("searchInput");
     const refreshBtn = document.getElementById("refreshBtn");
     const newReleaseBtn = document.getElementById("newReleaseBtn");
@@ -1194,6 +1488,8 @@
     const confirmModal = document.getElementById("confirmModal");
     const confirmTitle = document.getElementById("confirmTitle");
     const confirmText = document.getElementById("confirmText");
+    const confirmExtraBody = document.getElementById("confirmExtraBody");
+    const confirmSecondaryAction = document.getElementById("confirmSecondaryAction");
     const confirmAction = document.getElementById("confirmAction");
     const cancelConfirm = document.getElementById("cancelConfirm");
     const cancelConfirmTop = document.getElementById("cancelConfirmTop");
@@ -1206,23 +1502,51 @@
     const addManualArtistBtn = document.getElementById("addManualArtistBtn");
 
     const contractModal = document.getElementById("contractModal");
+    const contractForm = document.getElementById("contractForm");
+    const contractModalScroll = document.getElementById("contractModalScroll");
     const closeContractModalBtn = document.getElementById("closeContractModal");
+    const contractTemplateBanner = document.getElementById("contractTemplateBanner");
+    const contractTemplateBannerTitle = document.getElementById("contractTemplateBannerTitle");
+    const contractTemplateBannerDesc = document.getElementById("contractTemplateBannerDesc");
+    const toggleContractTemplateBtn = document.getElementById("toggleContractTemplateBtn");
+    const addContractRecordingBtn = document.getElementById("addContractRecordingBtn");
+    const syncRecordingsBtn = document.getElementById("syncRecordingsBtn");
     const addContractLabelBtn = document.getElementById("addContractLabelBtn");
     const addContractArtistBtn = document.getElementById("addContractArtistBtn");
     const autoSplitBtn = document.getElementById("autoSplitBtn");
     const resetContractBtn = document.getElementById("resetContractBtn");
     const saveContractBtn = document.getElementById("saveContractBtn");
     const saveAndDownloadContractBtn = document.getElementById("saveAndDownloadContractBtn");
+    const contractRecordingsContainer = document.getElementById("contractRecordingsContainer");
     const contractLabelsContainer = document.getElementById("contractLabelsContainer");
     const contractArtistsContainer = document.getElementById("contractArtistsContainer");
     const contractSongTitle = document.getElementById("contractSongTitle");
     const contractEffectiveDate = document.getElementById("contractEffectiveDate");
     const contractReleaseDate = document.getElementById("contractReleaseDate");
+    const contractReportingPeriod = document.getElementById("contractReportingPeriod");
+    const contractReportingDays = document.getElementById("contractReportingDays");
+    const contractCurrency = document.getElementById("contractCurrency");
+    const contractTerritoryRestrictions = document.getElementById("contractTerritoryRestrictions");
+    const contractRecoupBox = document.getElementById("contractRecoupBox");
+    const contractRecoupStatusPill = document.getElementById("contractRecoupStatusPill");
+    const clearRecoupBtn = document.getElementById("clearRecoupBtn");
+    const contractRecoupCurrencyLabel = document.getElementById("contractRecoupCurrencyLabel");
+    const contractRecoupAmount = document.getElementById("contractRecoupAmount");
+    const contractRecoupExpenses = document.getElementById("contractRecoupExpenses");
+    const contractLabelsStageBadge = document.getElementById("contractLabelsStageBadge");
+    const contractArtistsStageBadge = document.getElementById("contractArtistsStageBadge");
     const contractSplitBreakdown = document.getElementById("contractSplitBreakdown");
     const contractTotalPill = document.getElementById("contractTotalPill");
+    const contractReviewPanel = document.getElementById("contractReviewPanel");
+    const contractReviewTitle = document.getElementById("contractReviewTitle");
+    const contractReviewCount = document.getElementById("contractReviewCount");
+    const contractReviewList = document.getElementById("contractReviewList");
     const contractModalSub = document.getElementById("contractModalSub");
 
     let activeContractItem = null;
+    let activeContractTemplateVersion = "sigma-full-v2";
+    let activeContractStartedLegacy = false;
+    let pendingConfirmSecondary = null;
     let manualArtistCount = 0;
 
     const viewConfig = {
@@ -2163,6 +2487,9 @@
         const config = viewConfig[activeView];
         boardTitle.textContent = config.title;
         boardSubtitle.textContent = config.subtitle;
+        if (signerCopyBar) {
+          signerCopyBar.classList.toggle("hidden", activeView !== "releases");
+        }
         board.innerHTML = `<div class="empty"><div><strong>Loading...</strong><span>Fetching Sigma Label submissions.</span></div></div>`;
 
         try {
@@ -2478,15 +2805,42 @@
       });
     }
 
-    function showConfirm(title, text, actionLabel, action) {
+    function showConfirm(title, text, actionLabel, action, options = {}) {
       confirmTitle.textContent = title;
       confirmText.textContent = text;
       confirmAction.textContent = actionLabel;
       pendingConfirm = action;
+      pendingConfirmSecondary = options.secondaryAction || null;
+      if (confirmExtraBody) {
+        confirmExtraBody.innerHTML = options.extraHtml || "";
+      }
+      if (confirmSecondaryAction) {
+        if (options.secondaryLabel && options.secondaryAction) {
+          confirmSecondaryAction.textContent = options.secondaryLabel;
+          confirmSecondaryAction.classList.remove("hidden");
+        } else {
+          confirmSecondaryAction.classList.add("hidden");
+        }
+      }
       confirmModal.classList.remove("hidden");
     }
-    function closeConfirm() { confirmModal.classList.add("hidden"); pendingConfirm = null; }
-    confirmAction.addEventListener("click", async () => { if (pendingConfirm) await pendingConfirm(); closeConfirm(); });
+    function closeConfirm() {
+      confirmModal.classList.add("hidden");
+      pendingConfirm = null;
+      pendingConfirmSecondary = null;
+      if (confirmExtraBody) confirmExtraBody.innerHTML = "";
+      if (confirmSecondaryAction) confirmSecondaryAction.classList.add("hidden");
+    }
+    confirmAction.addEventListener("click", async () => {
+      const fn = pendingConfirm;
+      closeConfirm();
+      if (fn) await fn();
+    });
+    confirmSecondaryAction?.addEventListener("click", async () => {
+      const fn = pendingConfirmSecondary;
+      closeConfirm();
+      if (fn) await fn();
+    });
     cancelConfirm.addEventListener("click", closeConfirm);
     cancelConfirmTop.addEventListener("click", closeConfirm);
 
@@ -2609,204 +2963,69 @@
     }
 
     // ==========================================
-    // CONTRACT PDF & TEXT SANITIZATION
+    // CONTRACT ENGINE & MODAL CONTROLLER (v2)
     // ==========================================
 
+    const ContractEngine = window.SigmaContractEngine;
+
     function cleanPdfText(text) {
-      if (text == null) return "";
-      let s = String(text);
-
-      // Specific lookalikes, symbols, and non-combining letters
-      const specificMap = {
-        "\u0BF9": "u", // Tamil Rupee sign (௹) commonly used as stylized u/ù
-        "–": "-",
-        "—": "-",
-        "―": "-",
-        "−": "-",
-        "“": '"',
-        "”": '"',
-        "„": '"',
-        "‘": "'",
-        "’": "'",
-        "‚": "'",
-        "…": "...",
-        "•": "\u2022",
-        "Ł": "L",
-        "ł": "l",
-        "Đ": "D",
-        "đ": "d",
-        "Ħ": "H",
-        "ħ": "h",
-        "ı": "i",
-        "İ": "I"
-      };
-
-      s = s.replace(/[\u0BF9\u2013\u2014\u2015\u2212\u201C\u201D\u201E\u2018\u2019\u201A\u2026\u2022ŁłĐđĦħıİ]/g, (m) => specificMap[m] || m);
-
-      // Try NFC first to retain Latin-1 precomposed accented characters (like à, è, é, ù, ü, ö, etc. in 0xA0 - 0xFF)
-      s = s.normalize("NFC");
-
-      // Allowed high characters in jsPDF WinAnsiEncoding:
-      const allowedWinAnsi = new Set([
-        338, 339, 352, 353, 376, 381, 382, 402, 710, 732,
-        8211, 8212, 8216, 8217, 8218, 8220, 8221, 8222, 8224, 8225, 8226, 8230, 8240, 8249, 8250, 8364, 8482
-      ]);
-
-      let result = "";
-      for (let i = 0; i < s.length; i++) {
-        const code = s.charCodeAt(i);
-        if (code <= 255 || allowedWinAnsi.has(code)) {
-          result += s[i];
-        } else {
-          // Decompose and strip diacritical marks
-          const decomposed = s[i].normalize("NFKD").replace(/[\u0300-\u036f]/g, "");
-          let fallback = "";
-          for (let j = 0; j < decomposed.length; j++) {
-            const dCode = decomposed.charCodeAt(j);
-            if (dCode <= 255 || allowedWinAnsi.has(dCode)) {
-              fallback += decomposed[j];
-            }
-          }
-          result += fallback || " ";
-        }
-      }
-
-      return result;
+      return ContractEngine ? ContractEngine.cleanPdfText(text) : String(text ?? "");
     }
 
-    function getContractArtists(item) {
-      let list = [];
-      if (Array.isArray(item.artists) && item.artists.length > 0) {
-        list = item.artists.map((a, idx) => ({
-          index: idx + 1,
-          stageName: (a.artist_name || a.name || "").trim(),
-          legalName: (a.legal_name || "").trim()
-        })).filter((a) => a.stageName || a.legalName);
-      }
-      if (!list.length) {
-        const primary = (item.primary_artist || "").trim();
-        if (primary) {
-          const names = primary.split(",").map((n) => n.trim()).filter(Boolean);
-          list = names.map((n, idx) => ({
-            index: idx + 1,
-            stageName: n,
-            legalName: ""
-          }));
-        }
-      }
-      if (!list.length) {
-        list = [{
-          index: 1,
-          stageName: "Artist",
-          legalName: ""
-        }];
-      }
-      return list;
-    }
-
-    function calculateSplits(artists) {
-      const count = artists.length || 1;
-      const rawShare = 60 / count;
-      const formattedShare = Number.isInteger(rawShare) ? rawShare : +rawShare.toFixed(2);
-      return artists.map((a) => ({
-        ...a,
-        splitPercent: formattedShare
-      }));
-    }
-
-    function getDefaultContractData(item) {
-      const songTitle = (item.release_title || "Untitled").trim();
-      const effectiveBaseDate = item.accepted_at || item.created_at || new Date().toISOString();
-      const effectiveDate = effectiveBaseDate.split("T")[0];
-      const preferredReleaseDate = item.preferred_release_date || effectiveDate;
-
-      const baseArtists = getContractArtists(item);
-      const artistsWithSplits = calculateSplits(baseArtists);
-
-      const labels = [
-        {
-          labelName: "Sigma Label LLC",
-          managerName: "Daniel Malakhov",
-          splitPercent: 40
-        }
-      ];
-
-      const artists = artistsWithSplits.map((a) => ({
-        stageName: a.stageName,
-        legalName: a.legalName || "",
-        splitPercent: a.splitPercent
-      }));
-
-      return {
-        songTitle,
-        effectiveDate,
-        releaseDate: preferredReleaseDate,
-        labels,
-        artists
-      };
+    function getDefaultContractData(item, forcedVersion) {
+      return ContractEngine.getDefaultContractData(item, forcedVersion);
     }
 
     function normalizeContractData(raw, item) {
-      const defaults = getDefaultContractData(item);
-      if (!raw || typeof raw !== "object") return defaults;
-
-      const songTitle = (raw.songTitle || defaults.songTitle || "").trim();
-      const effectiveDate = raw.effectiveDate || defaults.effectiveDate;
-      const releaseDate = raw.releaseDate || defaults.releaseDate;
-
-      let labels = Array.isArray(raw.labels) && raw.labels.length > 0 ? raw.labels : defaults.labels;
-      labels = labels.map((l) => ({
-        labelName: (l.labelName || l.name || "Sigma Label LLC").trim(),
-        managerName: (l.managerName || l.manager || "").trim(),
-        splitPercent: typeof l.splitPercent === "number" ? l.splitPercent : (parseFloat(l.splitPercent) || 0)
-      })).filter((l) => l.labelName);
-
-      if (!labels.length) labels = defaults.labels;
-
-      let artists = Array.isArray(raw.artists) && raw.artists.length > 0 ? raw.artists : defaults.artists;
-      artists = artists.map((a) => ({
-        stageName: (a.stageName || a.artist_name || a.name || "").trim(),
-        legalName: (a.legalName || a.legal_name || "").trim(),
-        splitPercent: typeof a.splitPercent === "number" ? a.splitPercent : (parseFloat(a.splitPercent) || 0)
-      })).filter((a) => a.stageName || a.legalName);
-
-      if (!artists.length) artists = defaults.artists;
-
-      return {
-        songTitle,
-        effectiveDate,
-        releaseDate,
-        labels,
-        artists
-      };
+      return ContractEngine.normalizeContractData(raw, item);
     }
 
     function getEffectiveContractData(item) {
-      if (item.contract_data && typeof item.contract_data === "object") {
-        return normalizeContractData(item.contract_data, item);
-      }
-      if (item.board_position?.contract_data && typeof item.board_position.contract_data === "object") {
-        return normalizeContractData(item.board_position.contract_data, item);
-      }
-      return getDefaultContractData(item);
+      return ContractEngine.getEffectiveContractData(item);
+    }
+
+    function buildReviewIssueListHtml(validation) {
+      const items = [
+        ...validation.blockers.map((b) => `<li class="is-blocker">${escapeHtml(b.message)}</li>`),
+        ...validation.warnings.map((w) => `<li class="is-warning">${escapeHtml(w.message)}</li>`)
+      ];
+      return items.length ? `<ul class="confirm-review-list">${items.join("")}</ul>` : "";
     }
 
     function renderContractBox(item) {
       if (activeView !== "releases" && activeView !== "released") return "";
       const contract = getEffectiveContractData(item);
+      const validation = ContractEngine.validateContractForReview(contract, item);
       const releaseTitle = contract.songTitle || item.release_title || "Untitled Release";
 
-      const labelParts = (contract.labels || []).map((l) => `${l.splitPercent}% ${escapeHtml(l.labelName)}`);
-      const artistParts = (contract.artists || []).map((a) => `${a.splitPercent}% ${escapeHtml(a.stageName)}`);
+      const labelParts = (contract.labels || []).map((l) => `${ContractEngine.formatPercent(l.splitPercent)}% ${escapeHtml(l.labelName)}`);
+      const artistParts = (contract.artists || []).map((a) => `${ContractEngine.formatPercent(a.splitPercent)}% ${escapeHtml(a.stageName || "Artist")}`);
       const allParts = [...labelParts, ...artistParts];
-      const splitSummary = allParts.length > 0 ? allParts.join(" · ") : "Ready";
+      const splitSummary = allParts.length > 0 ? allParts.join(" \u00B7 ") : "Ready";
       const isCustomized = !!(item.contract_data || item.board_position?.contract_data);
+      const isLegacy = contract.templateVersion === ContractEngine.TEMPLATE_LEGACY_V1;
+      const recoupLabel = ContractEngine.formatRecoupBadge(contract.recoup, contract.currency);
+
+      const pills = [];
+      if (isLegacy) {
+        pills.push(`<span class="contract-meta-pill legacy-pill" title="Previously generated legacy 18-section agreement preserved">Legacy v1</span>`);
+      }
+      if (recoupLabel && !isLegacy) {
+        pills.push(`<span class="contract-meta-pill recoup-pill" title="Recoupment cap included in Section 7.2 &amp; Exhibit C">Recoup ${escapeHtml(recoupLabel)}</span>`);
+      }
+      if (!validation.valid) {
+        const tooltip = validation.blockers.map((b) => b.message).join(" | ");
+        pills.push(`<span class="contract-meta-pill error-pill" title="${escapeHtml(tooltip)}">Shares &ne; 100%</span>`);
+      } else if (validation.warnings.length > 0 && !isLegacy) {
+        const tooltip = validation.warnings.map((w) => w.message).join(" | ");
+        pills.push(`<span class="contract-meta-pill warn-pill" title="${escapeHtml(tooltip)}">Review (${validation.warnings.length})</span>`);
+      }
 
       return `
         <div class="contract-box">
           <div class="contract-info">
-            <div class="contract-icon-badge" title="${isCustomized ? "Customized contract settings saved" : "Contract file prepared"}">
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <div class="contract-icon-badge" title="${isCustomized ? "Customized contract settings saved" : (isLegacy ? "Legacy contract preserved" : "Full 22-section Sigma agreement prepared")}">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
                 <polyline points="14 2 14 8 20 8"></polyline>
                 <line x1="16" y1="13" x2="8" y2="13"></line>
@@ -2817,18 +3036,19 @@
             <div class="contract-text-wrap">
               <div class="contract-title">Distribution Agreement (PDF) ${isCustomized ? `<span class="contract-custom-badge">Edited</span>` : ""}</div>
               <div class="contract-subtitle" title="${escapeHtml(splitSummary)}">${splitSummary}</div>
+              ${pills.length ? `<div class="contract-badge-row">${pills.join("")}</div>` : ""}
             </div>
           </div>
           <div class="contract-actions">
-            <button class="contract-edit-btn" data-action="edit-contract" title="Edit contract splits, artists, legal names, and labels" type="button">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <button class="contract-edit-btn" data-action="edit-contract" title="Edit contract terms, Exhibit A schedule, recoupment, and splits" type="button">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
                 <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
               </svg>
               <span>Edit</span>
             </button>
-            <button class="contract-download-btn" data-action="download-contract" title="Download Ready Contract for &quot;${escapeHtml(releaseTitle)}&quot; in PDF format" type="button">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <button class="contract-download-btn" data-action="download-contract" title="Download Distribution Agreement for &quot;${escapeHtml(releaseTitle)}&quot; (PDF)" type="button">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
                 <polyline points="7 10 12 15 17 10"/>
                 <line x1="12" y1="15" x2="12" y2="3"/>
@@ -2840,213 +3060,50 @@
       `;
     }
 
-    function generateReleaseContractPdf(item, customContractData) {
-      const jsPDFClass = window.jspdf?.jsPDF || window.jsPDF;
-      if (!jsPDFClass) {
-        throw new Error("PDF generation library is not loaded. Please ensure you have an active internet connection.");
-      }
-
-      const doc = new jsPDFClass({
-        orientation: "portrait",
-        unit: "pt",
-        format: "a4" // 595.28 x 841.89 pt
-      });
-
-      const pageWidth = doc.internal.pageSize.getWidth();
-      const pageHeight = doc.internal.pageSize.getHeight();
-      const marginX = 54;
-      const contentWidth = pageWidth - marginX * 2; // ~487.28 pt
-
-      const contract = customContractData ? normalizeContractData(customContractData, item) : getEffectiveContractData(item);
-
-      const songTitle = cleanPdfText((contract.songTitle || item.release_title || "Untitled").trim());
-      const effectiveBaseDate = contract.effectiveDate || item.accepted_at || item.created_at || new Date().toISOString();
-      const effectiveDateStr = formatDDMMYYYY(effectiveBaseDate);
-      const effectiveDatePlus3Str = addYearsToDate(effectiveBaseDate, 3);
-      const releaseDateStr = contract.releaseDate ? formatDDMMYYYY(contract.releaseDate) : effectiveDateStr;
-
-      const labels = contract.labels || [{ labelName: "Sigma Label LLC", managerName: "Daniel Malakhov", splitPercent: 40 }];
-      const artists = contract.artists || [{ stageName: "Artist", legalName: "", splitPercent: 60 }];
-
-      function printSection(title, bodyText, curY) {
-        doc.setFont("helvetica", "bold");
-        doc.setFontSize(10.5);
-        doc.setTextColor(15, 15, 15);
-        doc.text(cleanPdfText(title), marginX, curY);
-        curY += 14;
-
-        if (bodyText) {
-          doc.setFont("helvetica", "normal");
-          doc.setFontSize(9.5);
-          doc.setTextColor(30, 30, 30);
-          const lines = doc.splitTextToSize(cleanPdfText(bodyText), contentWidth);
-          doc.text(lines, marginX, curY);
-          curY += lines.length * 13 + 9;
-        } else {
-          curY += 6;
-        }
-        return curY;
-      }
-
-      // ==========================================
-      // PAGE 1
-      // ==========================================
-      doc.setFont("helvetica", "bold");
-      doc.setFontSize(14.5);
-      doc.setTextColor(15, 15, 15);
-      doc.text("SIGMA LABEL LLC", pageWidth / 2, 60, { align: "center" });
-
-      doc.setFontSize(11);
-      doc.text("NON-EXCLUSIVE RECORDING, LICENSING & DISTRIBUTION", pageWidth / 2, 78, { align: "center" });
-      doc.text("AGREEMENT", pageWidth / 2, 92, { align: "center" });
-
-      let y = 126;
-
-      const labelNamesStr = labels.map((l) => cleanPdfText(l.labelName)).filter(Boolean).join(" and ") || "Sigma Label LLC";
-      y = printSection("1. Parties", `This Agreement is entered into between ${labelNamesStr} ('Label') and the Artist(s) identified in Schedule A.`, y);
-      y = printSection("2. Recording", `Song Title: ${songTitle}`, y);
-      y = printSection("3. Grant of Rights", "The Artist grants the Label a non-exclusive, worldwide license to distribute, market, monetize and administer the Recording during the Term. The Artist remains free to release music with other labels and distributors.", y);
-      y = printSection("4. Master Ownership", "The Artist retains ownership of the master recording unless otherwise agreed in Schedule A.", y);
-      y = printSection("5. Term", `Effective Date: ${effectiveDateStr}. Initial Term: 3 years (${effectiveDateStr} to ${effectiveDatePlus3Str}).`, y);
-      y = printSection("6. Territory", "Worldwide.", y);
-      y = printSection("7. Revenue Split", "Net Revenue shall be shared according to Schedule A.", y);
-      y = printSection("8. Royalty Reporting", "Statements: Monthly or Quarterly. Audit rights: One audit per calendar year upon reasonable notice.", y);
-      y = printSection("9. Marketing", "The Label may promote the Recording. The Artist agrees to reasonably cooperate with promotional activities.", y);
-      y = printSection("10. Delivery", null, y);
-
-      // ==========================================
-      // PAGE 2
-      // ==========================================
-      doc.addPage();
-      y = 58;
-
-      doc.setFont("helvetica", "normal");
-      doc.setFontSize(9.5);
-      doc.setTextColor(30, 30, 30);
-      const delivLines = doc.splitTextToSize("24-bit WAV master, artwork (minimum 3000x3000), metadata and required clearances.", contentWidth);
-      doc.text(delivLines, marginX, y);
-      y += delivLines.length * 13 + 12;
-
-      y = printSection("11. Warranties", "The Artist warrants they control all rights necessary to license the Recording.", y);
-      y = printSection("12. Indemnification", "Each party is responsible for losses arising from its own breach of this Agreement.", y);
-      y = printSection("13. Confidentiality", "Commercial terms shall remain confidential except where disclosure is required by law.", y);
-      y = printSection("14. Force Majeure", "Neither party shall be liable for delays caused by events beyond reasonable control.", y);
-      y = printSection("15. Governing Law", "This Agreement shall be governed by and construed in accordance with the laws of the State of Israel.", y);
-      y = printSection("16. Dispute Resolution", "The parties shall first attempt to resolve disputes through good-faith negotiation.", y);
-
-      // 17. Schedule A
-      doc.setFont("helvetica", "bold");
-      doc.setFontSize(10.5);
-      doc.setTextColor(15, 15, 15);
-      doc.text("17. Schedule A", marginX, y);
-      y += 14;
-
-      doc.setFont("helvetica", "normal");
-      doc.setFontSize(9.5);
-      doc.setTextColor(30, 30, 30);
-      doc.text(`Song: ${songTitle}`, marginX, y);
-      y += 13;
-      doc.text(`Release Date: ${releaseDateStr}`, marginX, y);
-      y += 15;
-
-      doc.setFont("helvetica", "bold");
-      doc.text("Artists:", marginX, y);
-      y += 13;
-
-      doc.setFont("helvetica", "normal");
-      artists.forEach((art) => {
-        const stageName = cleanPdfText(art.stageName || "Artist");
-        const legalPart = art.legalName ? ` (Legal name: ${cleanPdfText(art.legalName)})` : "";
-        doc.text(`\u2022  ${stageName}${legalPart}`, marginX + 4, y);
-        y += 13;
-      });
-      y += 3;
-
-      doc.setFont("helvetica", "bold");
-      doc.text("Revenue Splits:", marginX, y);
-      y += 13;
-
-      doc.setFont("helvetica", "normal");
-      labels.forEach((lbl) => {
-        const labelName = cleanPdfText(lbl.labelName || "Sigma Label LLC");
-        const mgrPart = lbl.managerName ? ` (Managed by ${cleanPdfText(lbl.managerName)})` : "";
-        doc.text(`\u2022  ${lbl.splitPercent}% ${labelName}${mgrPart}`, marginX + 4, y);
-        y += 13;
-      });
-
-      artists.forEach((art) => {
-        const stageName = cleanPdfText(art.stageName || "Artist");
-        doc.text(`\u2022  ${art.splitPercent}% ${stageName}`, marginX + 4, y);
-        y += 13;
-      });
-
-      // ==========================================
-      // PAGE 3+ (SIGNATURES)
-      // ==========================================
-      doc.addPage();
-      y = 60;
-
-      doc.setFont("helvetica", "bold");
-      doc.setFontSize(11);
-      doc.setTextColor(15, 15, 15);
-      doc.text("18. Signatures", marginX, y);
-      y += 26;
-
-      // Labels Signatures
-      labels.forEach((lbl) => {
-        if (y > pageHeight - 90) {
-          doc.addPage();
-          y = 60;
-        }
-        doc.setFont("helvetica", "bold");
-        doc.setFontSize(10);
-        doc.setTextColor(15, 15, 15);
-        const headerTitle = labels.length > 1 ? `Label Representative (${cleanPdfText(lbl.labelName)})` : "Label Representative";
-        doc.text(headerTitle, marginX, y);
-        y += 14;
-
-        doc.setFont("helvetica", "normal");
-        const mgrPart = lbl.managerName ? ` (Managed by ${cleanPdfText(lbl.managerName)})` : "";
-        doc.text(`Name: ${cleanPdfText(lbl.labelName)}${mgrPart}`, marginX, y);
-        y += 26;
-
-        doc.text("Signature:  ______________________________________________________", marginX, y);
-        y += 38;
-      });
-
-      // Artists Signatures
-      artists.forEach((art, idx) => {
-        if (y > pageHeight - 90) {
-          doc.addPage();
-          y = 60;
-        }
-        doc.setFont("helvetica", "bold");
-        doc.setFontSize(10);
-        doc.setTextColor(15, 15, 15);
-        doc.text(`Artist ${idx + 1}`, marginX, y);
-        y += 14;
-
-        doc.setFont("helvetica", "normal");
-        const legalPart = art.legalName ? ` (${cleanPdfText(art.legalName)})` : "";
-        doc.text(`Name: ${cleanPdfText(art.stageName || "Artist")}${legalPart}`, marginX, y);
-        y += 26;
-
-        doc.text("Signature:  ______________________________________________________", marginX, y);
-        y += 38;
-      });
-
-      return doc;
+    function executeContractPdfDownload(item, contract) {
+      const doc = ContractEngine.generateReleaseContractPdf(item, contract);
+      const songTitle = (contract.songTitle || item.release_title || "Song").replace(/[^a-zA-Z0-9_\-]/g, "_").replace(/__+/g, "_");
+      const safeArtist = cleanPdfText(contract.artists?.[0]?.stageName || getPrimaryArtist(item) || "Artist").replace(/[^a-zA-Z0-9_\-]/g, "_").replace(/__+/g, "_") || "Artist";
+      const filename = `Contract - ${songTitle} (${safeArtist}) - Sigma Label LLC.pdf`;
+      doc.save(filename);
+      const recoupNote = contract.templateVersion === ContractEngine.TEMPLATE_FULL_V2
+        ? (ContractEngine.hasActiveRecoup(contract) ? " (with recoupment)" : " (no recoupment)")
+        : " (legacy v1)";
+      showCopyToast(`Downloaded contract for "${contract.songTitle || item.release_title || "song"}"${recoupNote}`);
     }
 
-    function downloadReleaseContract(item, customContractData) {
+    function downloadReleaseContract(item, customContractData, options = {}) {
       try {
         const contract = customContractData ? normalizeContractData(customContractData, item) : getEffectiveContractData(item);
-        const doc = generateReleaseContractPdf(item, contract);
-        const songTitle = (contract.songTitle || item.release_title || "Song").replace(/[^a-zA-Z0-9_\-]/g, "_").replace(/__+/g, "_");
-        const safeArtist = cleanPdfText(contract.artists?.[0]?.stageName || getPrimaryArtist(item) || "Artist").replace(/[^a-zA-Z0-9_\-]/g, "_").replace(/__+/g, "_") || "Artist";
-        const filename = `Contract - ${songTitle} (${safeArtist}) - Sigma Label LLC.pdf`;
-        doc.save(filename);
-        showCopyToast(`Downloaded contract for "${contract.songTitle || item.release_title || "song"}"`);
+        const validation = ContractEngine.validateContractForReview(contract, item);
+
+        if (!validation.valid) {
+          showConfirm(
+            "Contract Cannot Be Downloaded",
+            "Resolve the blocking issue(s) below before generating this agreement:",
+            "Edit & Fix",
+            () => openContractModal(item),
+            { extraHtml: buildReviewIssueListHtml(validation) }
+          );
+          return;
+        }
+
+        if (!options.bypassWarnings && contract.templateVersion === ContractEngine.TEMPLATE_FULL_V2 && validation.warnings.length > 0) {
+          showConfirm(
+            "Review Flagged Items Before Signing",
+            "Missing details or conflicting terms were detected. You can fix them now or download a draft PDF anyway:",
+            "Edit & Fix",
+            () => openContractModal(item),
+            {
+              extraHtml: buildReviewIssueListHtml(validation),
+              secondaryLabel: "Download Draft Anyway",
+              secondaryAction: () => executeContractPdfDownload(item, contract)
+            }
+          );
+          return;
+        }
+
+        executeContractPdfDownload(item, contract);
       } catch (err) {
         console.error("Contract generation error:", err);
         alert("Failed to generate contract: " + err.message);
@@ -3057,30 +3114,120 @@
     // CONTRACT MODAL CONTROLLER
     // ==========================================
 
-    function openContractModal(item) {
-      activeContractItem = item;
-      const contract = getEffectiveContractData(item);
+    function applyContractTemplateModeUI() {
+      const isLegacy = activeContractTemplateVersion === ContractEngine.TEMPLATE_LEGACY_V1;
+      contractModal.querySelectorAll("[data-v2-only]").forEach((el) => {
+        el.classList.toggle("hidden", isLegacy);
+      });
 
-      contractSongTitle.value = contract.songTitle || item.release_title || "";
-      contractEffectiveDate.value = contract.effectiveDate || "";
-      contractReleaseDate.value = contract.releaseDate || "";
+      if (contractLabelsStageBadge) contractLabelsStageBadge.textContent = isLegacy ? "2" : "4";
+      if (contractArtistsStageBadge) contractArtistsStageBadge.textContent = isLegacy ? "3" : "5";
 
-      contractModalSub.textContent = `Configure labels, artists, and revenue splits for "${contract.songTitle || item.release_title || "this release"}".`;
-
-      renderContractLabelsList(contract.labels);
-      renderContractArtistsList(contract.artists);
-      updateSplitTotals();
-
-      contractModal.classList.remove("hidden");
+      if (contractTemplateBanner) {
+        if (activeContractStartedLegacy || isLegacy) {
+          contractTemplateBanner.classList.remove("hidden");
+          contractTemplateBanner.classList.toggle("v2-active", !isLegacy);
+          if (isLegacy) {
+            contractTemplateBannerTitle.textContent = "Legacy 18-Section Agreement Preserved";
+            contractTemplateBannerDesc.textContent = "Previously generated agreements stay intact. Upgrade to use the full 22-section Sigma agreement, Exhibit A release schedule, and optional recoupment.";
+            toggleContractTemplateBtn.textContent = "Upgrade to Full Agreement";
+          } else {
+            contractTemplateBannerTitle.textContent = "Upgraded to Full 22-Section Sigma Agreement";
+            contractTemplateBannerDesc.textContent = "Save changes to apply the full 22-section agreement with Exhibits A\u2013E, watermark, and recoupment controls.";
+            toggleContractTemplateBtn.textContent = "Keep Legacy v1 Instead";
+          }
+        } else {
+          contractTemplateBanner.classList.add("hidden");
+        }
+      }
     }
 
-    function closeContractModal() {
-      contractModal.classList.add("hidden");
-      activeContractItem = null;
+    function updateRecoupUI() {
+      const cur = (contractCurrency?.value || "USD").toUpperCase();
+      if (contractRecoupCurrencyLabel) contractRecoupCurrencyLabel.textContent = cur;
+      const amt = ContractEngine.parseRecoupAmount(contractRecoupAmount?.value);
+      const hasDesc = Boolean((contractRecoupExpenses?.value || "").trim());
+
+      if (amt > 0) {
+        const badge = ContractEngine.formatRecoupBadge({ amount: amt, currency: cur }, cur);
+        contractRecoupBox?.classList.add("recoup-active");
+        if (contractRecoupStatusPill) {
+          contractRecoupStatusPill.classList.add("active");
+          contractRecoupStatusPill.textContent = `Active \u2014 ${badge} cap included in Section 7.2, Exhibit C & Exhibit E`;
+        }
+        clearRecoupBtn?.classList.remove("hidden");
+      } else {
+        contractRecoupBox?.classList.remove("recoup-active");
+        if (contractRecoupStatusPill) {
+          contractRecoupStatusPill.classList.remove("active");
+          contractRecoupStatusPill.textContent = "Unused \u2014 recoupment clauses will be removed from downloaded PDF";
+        }
+        clearRecoupBtn?.classList.toggle("hidden", !hasDesc);
+      }
+    }
+
+    function renderContractRecordingsList(recordings) {
+      if (!contractRecordingsContainer) return;
+      contractRecordingsContainer.innerHTML = "";
+      const list = Array.isArray(recordings) && recordings.length ? recordings : [];
+
+      if (!list.length) {
+        contractRecordingsContainer.innerHTML = `<div class="contract-recording-row" style="color:var(--muted); font-size:.82rem;">No recordings listed yet. Click <strong>+ Add Recording / Version</strong> or <strong>Sync from Release</strong> to populate Exhibit A.</div>`;
+        return;
+      }
+
+      list.forEach((rec, idx) => {
+        const row = document.createElement("div");
+        row.className = "contract-recording-row";
+        row.dataset.recordingBlock = "true";
+        row.innerHTML = `
+          <div class="contract-recording-grid">
+            <div class="field">
+              <label for="recTitle_${idx}">Recording Title *</label>
+              <input id="recTitle_${idx}" type="text" data-rec-title value="${escapeHtml(rec.title || "")}" placeholder="e.g. MONTAGEM XOLO" required />
+            </div>
+            <div class="field">
+              <label for="recVersion_${idx}">Version *</label>
+              <input id="recVersion_${idx}" type="text" data-rec-version value="${escapeHtml(rec.version || "Original")}" placeholder="Original / Slowed / Sped Up" required />
+            </div>
+            <div class="field">
+              <label for="recIsrc_${idx}">ISRC (Optional)</label>
+              <input id="recIsrc_${idx}" type="text" data-rec-isrc value="${escapeHtml(rec.isrc || "")}" placeholder="Assigned on delivery" autocapitalize="characters" autocorrect="off" spellcheck="false" />
+            </div>
+            <button class="create-remove-artist" type="button" title="Remove recording from Exhibit A" data-action="remove-recording" aria-label="Remove recording ${idx + 1}">&times;</button>
+          </div>
+          <label class="contract-explicit-label">
+            <input type="checkbox" data-rec-explicit ${rec.explicit ? "checked" : ""} />
+            <span>Explicit content</span>
+          </label>
+        `;
+
+        row.querySelector("[data-action='remove-recording']")?.addEventListener("click", () => {
+          row.remove();
+          refreshContractReview();
+        });
+        row.querySelectorAll("input").forEach((inp) => {
+          inp.addEventListener("input", refreshContractReview);
+          inp.addEventListener("change", refreshContractReview);
+        });
+        contractRecordingsContainer.appendChild(row);
+      });
+    }
+
+    function collectContractRecordingsFromForm() {
+      if (!contractRecordingsContainer) return [];
+      const blocks = Array.from(contractRecordingsContainer.querySelectorAll("[data-recording-block]"));
+      return blocks.map((b) => ({
+        title: (b.querySelector("[data-rec-title]")?.value || "").trim(),
+        version: (b.querySelector("[data-rec-version]")?.value || "").trim() || "Original",
+        isrc: (b.querySelector("[data-rec-isrc]")?.value || "").trim().toUpperCase(),
+        explicit: Boolean(b.querySelector("[data-rec-explicit]")?.checked)
+      })).filter((r) => r.title || r.version);
     }
 
     function renderContractLabelsList(labels) {
       contractLabelsContainer.innerHTML = "";
+      const isLegacy = activeContractTemplateVersion === ContractEngine.TEMPLATE_LEGACY_V1;
       labels.forEach((lbl, idx) => {
         const block = document.createElement("div");
         block.className = "create-artist-block";
@@ -3088,20 +3235,24 @@
         block.innerHTML = `
           <div class="create-artist-head">
             <span class="create-artist-index">Label / Entity ${idx + 1}</span>
-            ${labels.length > 1 ? `<button class="create-remove-artist" type="button" title="Remove this label" data-action="remove-label">&times;</button>` : ""}
+            ${labels.length > 1 ? `<button class="create-remove-artist" type="button" title="Remove this label" data-action="remove-label" aria-label="Remove label ${idx + 1}">&times;</button>` : ""}
           </div>
           <div class="form-grid">
             <div class="field">
-              <label>Entity / Label Name *</label>
-              <input type="text" data-label-name value="${escapeHtml(lbl.labelName || "")}" placeholder="e.g. Sigma Label LLC" required />
+              <label for="lblName_${idx}">Entity / Label Name *</label>
+              <input id="lblName_${idx}" type="text" data-label-name value="${escapeHtml(lbl.labelName || "")}" placeholder="e.g. Sigma Label LLC" required />
             </div>
             <div class="field">
-              <label>Manager / Representative</label>
-              <input type="text" data-label-manager value="${escapeHtml(lbl.managerName || "")}" placeholder="e.g. Daniel Malakhov" />
+              <label for="lblMgr_${idx}">Manager / Representative</label>
+              <input id="lblMgr_${idx}" type="text" data-label-manager value="${escapeHtml(lbl.managerName || "")}" placeholder="e.g. Daniel Malakhov" />
             </div>
-            <div class="field wide">
-              <label>Revenue Split (%) *</label>
-              <input type="number" min="0" max="100" step="0.01" data-label-split value="${lbl.splitPercent != null ? lbl.splitPercent : 0}" required />
+            <div class="field ${isLegacy ? "hidden" : ""}" data-v2-only>
+              <label for="lblEmail_${idx}">Notice Email (Exhibit C) *</label>
+              <input id="lblEmail_${idx}" type="email" data-label-email value="${escapeHtml(lbl.email || "")}" placeholder="sigmalabelllc@gmail.com" autocomplete="email" autocorrect="off" autocapitalize="none" spellcheck="false" />
+            </div>
+            <div class="field ${isLegacy ? "wide" : ""}">
+              <label for="lblSplit_${idx}">Revenue Split (%) *</label>
+              <input id="lblSplit_${idx}" type="number" min="0" max="100" step="0.01" inputmode="decimal" data-label-split value="${lbl.splitPercent != null ? lbl.splitPercent : 0}" required />
             </div>
           </div>
         `;
@@ -3112,7 +3263,7 @@
           updateSplitTotals();
         });
 
-        block.querySelector("[data-label-split]")?.addEventListener("input", updateSplitTotals);
+        block.querySelectorAll("input").forEach((inp) => inp.addEventListener("input", updateSplitTotals));
         contractLabelsContainer.appendChild(block);
       });
     }
@@ -3131,27 +3282,33 @@
 
     function renderContractArtistsList(artists) {
       contractArtistsContainer.innerHTML = "";
+      const isLegacy = activeContractTemplateVersion === ContractEngine.TEMPLATE_LEGACY_V1;
       artists.forEach((art, idx) => {
         const block = document.createElement("div");
         block.className = "create-artist-block";
         block.dataset.artistBlock = "true";
+        block.dataset.isAlt = art.isAltAccount ? "true" : "false";
         block.innerHTML = `
           <div class="create-artist-head">
-            <span class="create-artist-index">Artist ${idx + 1}</span>
-            <button class="create-remove-artist" type="button" title="Remove artist from contract splits and signatures" data-action="remove-artist">&times;</button>
+            <span class="create-artist-index">Artist ${idx + 1}${art.isAltAccount ? " (Alt Account)" : ""}</span>
+            <button class="create-remove-artist" type="button" title="Remove artist from contract splits and signatures" data-action="remove-artist" aria-label="Remove artist ${idx + 1}">&times;</button>
           </div>
           <div class="form-grid">
             <div class="field">
-              <label>Stage / Artist Name *</label>
-              <input type="text" data-artist-stage value="${escapeHtml(art.stageName || "")}" placeholder="e.g. YùRU" required />
+              <label for="artStage_${idx}">Stage / Artist Name *</label>
+              <input id="artStage_${idx}" type="text" data-artist-stage value="${escapeHtml(art.stageName || "")}" placeholder="e.g. RuKaSan" required />
             </div>
             <div class="field">
-              <label>Legal Name (Full Name)</label>
-              <input type="text" data-artist-legal value="${escapeHtml(art.legalName || "")}" placeholder="e.g. Safouane Tayebi" />
+              <label for="artLegal_${idx}">Legal Name (Full Name) *</label>
+              <input id="artLegal_${idx}" type="text" data-artist-legal value="${escapeHtml(art.legalName || "")}" placeholder="Full legal name for Exhibit C" autocomplete="name" />
             </div>
-            <div class="field wide">
-              <label>Revenue Split (%) *</label>
-              <input type="number" min="0" max="100" step="0.01" data-artist-split value="${art.splitPercent != null ? art.splitPercent : 0}" required />
+            <div class="field ${isLegacy ? "hidden" : ""}" data-v2-only>
+              <label for="artEmail_${idx}">Notice Email (Exhibit C) *</label>
+              <input id="artEmail_${idx}" type="email" data-artist-email value="${escapeHtml(art.email || "")}" placeholder="artist@example.com" autocomplete="email" autocorrect="off" autocapitalize="none" spellcheck="false" />
+            </div>
+            <div class="field ${isLegacy ? "wide" : ""}">
+              <label for="artSplit_${idx}">Revenue Split (%) *</label>
+              <input id="artSplit_${idx}" type="number" min="0" max="100" step="0.01" inputmode="decimal" data-artist-split value="${art.splitPercent != null ? art.splitPercent : 0}" required />
             </div>
           </div>
         `;
@@ -3162,7 +3319,7 @@
           updateSplitTotals();
         });
 
-        block.querySelector("[data-artist-split]")?.addEventListener("input", updateSplitTotals);
+        block.querySelectorAll("input").forEach((inp) => inp.addEventListener("input", updateSplitTotals));
         contractArtistsContainer.appendChild(block);
       });
     }
@@ -3171,7 +3328,8 @@
       const blocks = contractArtistsContainer.querySelectorAll("[data-artist-block]");
       blocks.forEach((b, idx) => {
         const titleEl = b.querySelector(".create-artist-index");
-        if (titleEl) titleEl.textContent = `Artist ${idx + 1}`;
+        const isAlt = b.dataset.isAlt === "true";
+        if (titleEl) titleEl.textContent = `Artist ${idx + 1}${isAlt ? " (Alt Account)" : ""}`;
       });
     }
 
@@ -3180,11 +3338,14 @@
       return blocks.map((b) => {
         const name = (b.querySelector("[data-label-name]")?.value || "").trim();
         const manager = (b.querySelector("[data-label-manager]")?.value || "").trim();
-        const splitVal = parseFloat(b.querySelector("[data-label-split]")?.value);
+        const email = (b.querySelector("[data-label-email]")?.value || "").trim();
+        const splitRaw = b.querySelector("[data-label-split]")?.value;
+        const splitVal = splitRaw === "" ? NaN : parseFloat(splitRaw);
         return {
-          labelName: name || "Sigma Label LLC",
+          labelName: name,
           managerName: manager,
-          splitPercent: isNaN(splitVal) ? 0 : splitVal
+          email,
+          splitPercent: Number.isFinite(splitVal) ? splitVal : 0
         };
       });
     }
@@ -3194,34 +3355,142 @@
       return blocks.map((b) => {
         const stage = (b.querySelector("[data-artist-stage]")?.value || "").trim();
         const legal = (b.querySelector("[data-artist-legal]")?.value || "").trim();
-        const splitVal = parseFloat(b.querySelector("[data-artist-split]")?.value);
+        const email = (b.querySelector("[data-artist-email]")?.value || "").trim();
+        const splitRaw = b.querySelector("[data-artist-split]")?.value;
+        const splitVal = splitRaw === "" ? NaN : parseFloat(splitRaw);
         return {
-          stageName: stage || "Artist",
+          stageName: stage,
           legalName: legal,
-          splitPercent: isNaN(splitVal) ? 0 : splitVal
+          email,
+          isAltAccount: b.dataset.isAlt === "true",
+          splitPercent: Number.isFinite(splitVal) ? splitVal : 0
         };
       });
     }
 
-    function updateSplitTotals() {
-      const labels = collectContractLabelsFromForm();
-      const artists = collectContractArtistsFromForm();
+    function collectContractDataFromForm() {
+      const currency = (contractCurrency?.value || ContractEngine.DEFAULT_CURRENCY).toUpperCase();
+      const recoupAmt = ContractEngine.parseRecoupAmount(contractRecoupAmount?.value);
+      const recoupDesc = (contractRecoupExpenses?.value || "").trim();
 
-      const labelSum = +labels.reduce((acc, l) => acc + (parseFloat(l.splitPercent) || 0), 0).toFixed(2);
-      const artistSum = +artists.reduce((acc, a) => acc + (parseFloat(a.splitPercent) || 0), 0).toFixed(2);
-      const grandTotal = +(labelSum + artistSum).toFixed(2);
+      return {
+        templateVersion: activeContractTemplateVersion,
+        songTitle: (contractSongTitle?.value || "").trim(),
+        effectiveDate: contractEffectiveDate?.value || "",
+        releaseDate: contractReleaseDate?.value || "",
+        reportingDays: parseInt(contractReportingDays?.value, 10) || ContractEngine.DEFAULT_REPORTING_DAYS,
+        reportingPeriod: contractReportingPeriod?.value || ContractEngine.DEFAULT_REPORTING_PERIOD,
+        currency,
+        territoryRestrictions: (contractTerritoryRestrictions?.value || "").trim(),
+        recordings: collectContractRecordingsFromForm(),
+        recoup: {
+          amount: recoupAmt > 0 ? recoupAmt : null,
+          currency,
+          approvedExpenses: recoupDesc
+        },
+        labels: collectContractLabelsFromForm(),
+        artists: collectContractArtistsFromForm()
+      };
+    }
 
-      contractSplitBreakdown.textContent = `Labels: ${labelSum}% (${labels.length}) | Artists: ${artistSum}% (${artists.length})`;
+    function refreshContractReview() {
+      updateRecoupUI();
+      const draft = collectContractDataFromForm();
+      const validation = ContractEngine.validateContractForReview(draft, activeContractItem);
 
-      if (Math.abs(grandTotal - 100) < 0.05) {
+      const { labelSum, artistSum, grandTotal } = validation.totals;
+      contractSplitBreakdown.textContent = `Labels: ${ContractEngine.formatPercent(labelSum)}% (${draft.labels.length}) | Artists: ${ContractEngine.formatPercent(artistSum)}% (${draft.artists.length})`;
+
+      if (Math.abs(grandTotal - 100) < 0.01) {
         contractTotalPill.className = "contract-split-total-pill split-valid";
         contractTotalPill.textContent = "100% Allocated";
       } else {
-        contractTotalPill.className = "contract-split-total-pill split-warning";
-        contractTotalPill.textContent = `${grandTotal}% (Unbalanced)`;
+        contractTotalPill.className = "contract-split-total-pill split-error";
+        contractTotalPill.textContent = `${ContractEngine.formatPercent(grandTotal)}% (Must Equal 100%)`;
       }
 
-      return { labelSum, artistSum, grandTotal };
+      if (contractReviewPanel) {
+        const blockerCount = validation.blockers.length;
+        const warningCount = validation.warnings.length;
+        const totalIssues = blockerCount + warningCount;
+
+        contractReviewPanel.classList.remove("is-ready", "has-warnings", "has-blockers");
+        if (blockerCount > 0) {
+          contractReviewPanel.classList.add("has-blockers");
+          contractReviewTitle.textContent = "Pre-Signing Review: Action Required";
+          contractReviewCount.textContent = `${blockerCount} blocking${warningCount ? `, ${warningCount} review flag${warningCount === 1 ? "" : "s"}` : ""}`;
+        } else if (warningCount > 0) {
+          contractReviewPanel.classList.add("has-warnings");
+          contractReviewTitle.textContent = "Pre-Signing Review: Items Flagged for Review";
+          contractReviewCount.textContent = `${warningCount} flag${warningCount === 1 ? "" : "s"}`;
+        } else {
+          contractReviewPanel.classList.add("is-ready");
+          contractReviewTitle.textContent = "Pre-Signing Review: Ready to Generate";
+          contractReviewCount.textContent = "All shares, parties & schedule verified";
+        }
+
+        if (totalIssues > 0) {
+          contractReviewList.innerHTML = [
+            ...validation.blockers.map((b) => `<li class="is-blocker">${escapeHtml(b.message)}</li>`),
+            ...validation.warnings.map((w) => `<li class="is-warning">${escapeHtml(w.message)}</li>`)
+          ].join("");
+          contractReviewList.classList.remove("hidden");
+        } else {
+          contractReviewList.innerHTML = "";
+          contractReviewList.classList.add("hidden");
+        }
+      }
+
+      return { draft, validation };
+    }
+
+    function updateSplitTotals() {
+      const { validation } = refreshContractReview();
+      return validation.totals;
+    }
+
+    function openContractModal(item) {
+      activeContractItem = item;
+      const contract = getEffectiveContractData(item);
+      activeContractTemplateVersion = contract.templateVersion;
+      activeContractStartedLegacy = contract.templateVersion === ContractEngine.TEMPLATE_LEGACY_V1;
+
+      contractSongTitle.value = contract.songTitle || item.release_title || "";
+      contractEffectiveDate.value = contract.effectiveDate || "";
+      contractReleaseDate.value = contract.releaseDate || "";
+      if (contractReportingPeriod) contractReportingPeriod.value = contract.reportingPeriod || ContractEngine.DEFAULT_REPORTING_PERIOD;
+      if (contractReportingDays) contractReportingDays.value = contract.reportingDays || ContractEngine.DEFAULT_REPORTING_DAYS;
+      if (contractCurrency) contractCurrency.value = contract.currency || ContractEngine.DEFAULT_CURRENCY;
+      if (contractTerritoryRestrictions) contractTerritoryRestrictions.value = contract.territoryRestrictions || "";
+
+      if (contractRecoupAmount) {
+        const amt = ContractEngine.parseRecoupAmount(contract.recoup?.amount);
+        contractRecoupAmount.value = amt > 0 ? String(amt) : "";
+      }
+      if (contractRecoupExpenses) {
+        contractRecoupExpenses.value = contract.recoup?.approvedExpenses || "";
+      }
+
+      contractModalSub.textContent = `Prepare terms, Exhibit A schedule, optional recoupment, and splits for "${contract.songTitle || item.release_title || "this release"}".`;
+
+      renderContractRecordingsList(contract.recordings);
+      renderContractLabelsList(contract.labels);
+      renderContractArtistsList(contract.artists);
+      applyContractTemplateModeUI();
+      refreshContractReview();
+
+      // Initialize aria-invalid cleanly on open (validate only after user interaction)
+      contractForm?.querySelectorAll("input, select, textarea").forEach((el) => {
+        el.setAttribute("aria-invalid", "false");
+      });
+
+      contractModal.classList.remove("hidden");
+      if (contractModalScroll) contractModalScroll.scrollTop = 0;
+    }
+
+    function closeContractModal() {
+      contractModal.classList.add("hidden");
+      activeContractItem = null;
     }
 
     function autoSplitRemainingForArtists() {
@@ -3236,18 +3505,17 @@
       }
 
       const rawShare = remaining / artistBlocks.length;
-      const formattedShare = Number.isInteger(rawShare) ? rawShare : +rawShare.toFixed(2);
+      const baseShare = Number.isInteger(rawShare) ? rawShare : Math.floor(rawShare * 100) / 100;
 
       artistBlocks.forEach((b, idx) => {
         const input = b.querySelector("[data-artist-split]");
         if (input) {
-          // If rounding leaves a remainder on the last artist, assign it so it sums precisely to remaining
           if (idx === artistBlocks.length - 1) {
-            const previousTotal = formattedShare * (artistBlocks.length - 1);
+            const previousTotal = baseShare * (artistBlocks.length - 1);
             const lastShare = +(remaining - previousTotal).toFixed(2);
             input.value = lastShare;
           } else {
-            input.value = formattedShare;
+            input.value = baseShare;
           }
         }
       });
@@ -3258,53 +3526,62 @@
 
     function resetContractModalToDefault() {
       if (!activeContractItem) return;
-      const defaults = getDefaultContractData(activeContractItem);
+      const defaults = getDefaultContractData(activeContractItem, activeContractTemplateVersion);
       contractSongTitle.value = defaults.songTitle;
       contractEffectiveDate.value = defaults.effectiveDate;
       contractReleaseDate.value = defaults.releaseDate;
+      if (contractReportingPeriod) contractReportingPeriod.value = defaults.reportingPeriod;
+      if (contractReportingDays) contractReportingDays.value = defaults.reportingDays;
+      if (contractCurrency) contractCurrency.value = defaults.currency;
+      if (contractTerritoryRestrictions) contractTerritoryRestrictions.value = "";
+      if (contractRecoupAmount) contractRecoupAmount.value = "";
+      if (contractRecoupExpenses) contractRecoupExpenses.value = "";
+      renderContractRecordingsList(defaults.recordings);
       renderContractLabelsList(defaults.labels);
       renderContractArtistsList(defaults.artists);
-      updateSplitTotals();
-      showCopyToast("Reset to default contract split template");
+      applyContractTemplateModeUI();
+      refreshContractReview();
+      showCopyToast("Reset to default contract settings");
     }
 
     async function saveContractSettings(andDownload = false) {
       if (!activeContractItem) return;
 
-      const labels = collectContractLabelsFromForm();
-      const artists = collectContractArtistsFromForm();
+      const { draft: contractData, validation } = refreshContractReview();
 
-      if (!labels.length) {
+      if (!contractData.labels.length) {
         alert("At least one label or entity is required.");
         return;
       }
-
-      if (!artists.length) {
+      if (!contractData.artists.length) {
         alert("At least one artist is required for the contract.");
         return;
       }
 
-      const contractData = {
-        songTitle: contractSongTitle.value.trim() || activeContractItem.release_title || "Untitled",
-        effectiveDate: contractEffectiveDate.value || null,
-        releaseDate: contractReleaseDate.value || null,
-        labels,
-        artists
-      };
+      if (andDownload && !validation.valid) {
+        contractReviewPanel?.scrollIntoView({ behavior: "smooth", block: "center" });
+        const firstSplitInput = contractArtistsContainer.querySelector("[data-artist-split]") || contractLabelsContainer.querySelector("[data-label-split]");
+        firstSplitInput?.focus();
+        showCopyToast(validation.blockers[0]?.message || "Fix blocking issues before downloading PDF");
+        return;
+      }
+
+      if (!contractData.songTitle) {
+        contractData.songTitle = activeContractItem.release_title || "Untitled";
+      }
 
       const originalBtnText = saveContractBtn.textContent;
       saveContractBtn.disabled = true;
+      saveAndDownloadContractBtn.disabled = true;
       saveContractBtn.textContent = "Saving...";
 
       try {
-        // Attempt update directly into contract_data
         let { error } = await client
           .from("submissions")
           .update({ contract_data: contractData })
           .eq("id", activeContractItem.id);
 
         if (error && (error.code === "PGRST204" || (error.message && error.message.includes("contract_data")))) {
-          // Fallback: save inside board_position if contract_data column is not yet present
           console.warn("contract_data column not found in schema cache, using board_position fallback:", error);
           const currentPos = activeContractItem.board_position && typeof activeContractItem.board_position === "object" ? activeContractItem.board_position : {};
           const nextPos = { ...currentPos, contract_data: contractData };
@@ -3325,15 +3602,18 @@
           return;
         }
 
-        // Also sync artist stage names and legal names back to the submission record if present
+        // Sync updated artist stage names, legal names, and emails back to submission profile
         if (Array.isArray(activeContractItem.artists) && activeContractItem.artists.length > 0) {
           const updatedSubmissionArtists = activeContractItem.artists.map((origArt, idx) => {
-            const matched = artists[idx] || artists.find((a) => a.stageName.toLowerCase() === (origArt.artist_name || origArt.name || "").toLowerCase());
+            const matched = contractData.artists[idx] || contractData.artists.find((a) =>
+              a.stageName && a.stageName.toLowerCase() === (origArt.artist_name || origArt.name || "").toLowerCase()
+            );
             if (matched) {
               return {
                 ...origArt,
-                artist_name: matched.stageName,
-                legal_name: matched.legalName
+                artist_name: matched.stageName || origArt.artist_name,
+                legal_name: matched.legalName,
+                email: matched.email || origArt.email || ""
               };
             }
             return origArt;
@@ -3346,7 +3626,6 @@
           if (syncArtError) console.warn("Artist sync error:", syncArtError);
         }
 
-        // Update in allItems array
         const found = allItems.find((it) => it.id === activeContractItem.id);
         if (found) {
           found.contract_data = contractData;
@@ -3358,7 +3637,28 @@
         showCopyToast("Contract settings saved to database");
 
         if (andDownload) {
-          downloadReleaseContract(activeContractItem, contractData);
+          const itemRef = activeContractItem;
+          if (contractData.templateVersion === ContractEngine.TEMPLATE_FULL_V2 && validation.warnings.length > 0) {
+            showConfirm(
+              "Saved — Review Flagged Items",
+              "Your contract settings were saved, but the items below are flagged for review before signing:",
+              "Keep Editing",
+              () => {
+                contractReviewPanel?.scrollIntoView({ behavior: "smooth", block: "center" });
+              },
+              {
+                extraHtml: buildReviewIssueListHtml(validation),
+                secondaryLabel: "Download Draft Anyway",
+                secondaryAction: () => {
+                  executeContractPdfDownload(itemRef, contractData);
+                  closeContractModal();
+                }
+              }
+            );
+            return;
+          }
+
+          executeContractPdfDownload(itemRef, contractData);
         }
 
         closeContractModal();
@@ -3367,16 +3667,60 @@
         alert("Failed to save contract settings: " + err.message);
       } finally {
         saveContractBtn.disabled = false;
+        saveAndDownloadContractBtn.disabled = false;
         saveContractBtn.textContent = originalBtnText;
       }
     }
 
-    // Modal button event listeners
+    // Modal button & live review event listeners
+    toggleContractTemplateBtn?.addEventListener("click", () => {
+      activeContractTemplateVersion = activeContractTemplateVersion === ContractEngine.TEMPLATE_LEGACY_V1
+        ? ContractEngine.TEMPLATE_FULL_V2
+        : ContractEngine.TEMPLATE_LEGACY_V1;
+      const currentLabels = collectContractLabelsFromForm();
+      const currentArtists = collectContractArtistsFromForm();
+      renderContractLabelsList(currentLabels);
+      renderContractArtistsList(currentArtists);
+      applyContractTemplateModeUI();
+      refreshContractReview();
+    });
+
+    addContractRecordingBtn?.addEventListener("click", () => {
+      const current = collectContractRecordingsFromForm();
+      const baseTitle = (contractSongTitle?.value || activeContractItem?.release_title || "").trim();
+      current.push({
+        title: baseTitle ? `${baseTitle} (Alternate Version)` : "",
+        version: "",
+        isrc: "",
+        explicit: false
+      });
+      renderContractRecordingsList(current);
+      refreshContractReview();
+      contractRecordingsContainer?.lastElementChild?.querySelector("[data-rec-version]")?.focus();
+    });
+
+    syncRecordingsBtn?.addEventListener("click", () => {
+      if (!activeContractItem) return;
+      const title = (contractSongTitle?.value || activeContractItem.release_title || "").trim();
+      const synced = ContractEngine.buildDefaultRecordings(activeContractItem, title);
+      renderContractRecordingsList(synced);
+      refreshContractReview();
+      showCopyToast(`Synced ${synced.length} recording(s) from release`);
+    });
+
+    clearRecoupBtn?.addEventListener("click", () => {
+      if (contractRecoupAmount) contractRecoupAmount.value = "";
+      if (contractRecoupExpenses) contractRecoupExpenses.value = "";
+      refreshContractReview();
+      showCopyToast("Recoupment cleared — will be omitted from PDF");
+    });
+
     addContractLabelBtn?.addEventListener("click", () => {
       const currentLabels = collectContractLabelsFromForm();
       currentLabels.push({
         labelName: "Partner Label LLC",
         managerName: "",
+        email: "",
         splitPercent: 0
       });
       renderContractLabelsList(currentLabels);
@@ -3387,22 +3731,58 @@
     addContractArtistBtn?.addEventListener("click", () => {
       const currentArtists = collectContractArtistsFromForm();
       currentArtists.push({
-        stageName: "New Artist",
+        stageName: "",
         legalName: "",
+        email: "",
+        isAltAccount: false,
         splitPercent: 0
       });
       renderContractArtistsList(currentArtists);
       renumberContractArtists();
       updateSplitTotals();
+      contractArtistsContainer?.lastElementChild?.querySelector("[data-artist-stage]")?.focus();
+    });
+
+    [contractSongTitle, contractEffectiveDate, contractReleaseDate, contractReportingPeriod, contractReportingDays, contractCurrency, contractTerritoryRestrictions, contractRecoupAmount, contractRecoupExpenses].forEach((el) => {
+      el?.addEventListener("input", refreshContractReview);
+      el?.addEventListener("change", refreshContractReview);
+    });
+
+    // Keep aria-invalid synchronized with :user-invalid after interaction
+    contractForm?.addEventListener("blur", (e) => {
+      const el = e.target;
+      if (el?.matches?.("input, select, textarea")) {
+        el.setAttribute("aria-invalid", el.matches(":user-invalid") ? "true" : "false");
+      }
+    }, true);
+    contractForm?.addEventListener("input", (e) => {
+      const el = e.target;
+      if (el?.matches?.("input, select, textarea") && el.getAttribute("aria-invalid") === "true") {
+        el.setAttribute("aria-invalid", el.matches(":user-invalid") ? "true" : "false");
+      }
     });
 
     autoSplitBtn?.addEventListener("click", autoSplitRemainingForArtists);
     resetContractBtn?.addEventListener("click", resetContractModalToDefault);
     saveContractBtn?.addEventListener("click", () => saveContractSettings(false));
-    saveAndDownloadContractBtn?.addEventListener("click", () => saveContractSettings(true));
+    contractForm?.addEventListener("submit", (event) => {
+      event.preventDefault();
+      saveContractSettings(true);
+    });
     closeContractModalBtn?.addEventListener("click", closeContractModal);
-    contractModal?.addEventListener("click", (event) => {
-      if (event.target === contractModal) closeContractModal();
+
+    // Quick-copy signer details on top of Releases page
+    signerCopyBar?.addEventListener("click", async (event) => {
+      const btn = event.target.closest("[data-quick-copy]");
+      if (!btn) return;
+      const value = btn.getAttribute("data-quick-copy");
+      if (!value) return;
+      const ok = await copyTextToClipboard(value);
+      if (ok) {
+        btn.classList.add("copied");
+        setTimeout(() => btn.classList.remove("copied"), 1100);
+        showCopyToast(`Copied: "${value}"`);
+      }
     });
 
     async function restoreSubmission(item) {
