@@ -210,7 +210,9 @@ const server = http.createServer(async (req, res) => {
 
   // Security check: prevent directory traversal
   const normalizedFilePath = path.normalize(filePath);
-  if (!normalizedFilePath.startsWith(__dirname)) {
+  // and never serve dotfiles such as .env (this server listens on the whole network)
+  const hasDotfile = path.relative(__dirname, normalizedFilePath).split(path.sep).some((part) => part.startsWith('.'));
+  if (!normalizedFilePath.startsWith(__dirname) || hasDotfile) {
     res.writeHead(403);
     return res.end('Forbidden');
   }
